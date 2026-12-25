@@ -1,4 +1,4 @@
-"""API i strona dziennika szybowcowego."""
+"""API i strona aplikacji Gliders."""
 import base64
 import gzip
 import json
@@ -40,7 +40,7 @@ async def lifespan(app):
     region.stop()
 
 
-app = FastAPI(title="Dziennik szybowcowy", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
+app = FastAPI(title="Gliders", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
 app.add_middleware(GZipMiddleware, minimum_size=2000, compresslevel=5)
 
 
@@ -55,7 +55,7 @@ async def basic_auth(request: Request, call_next):
             except ValueError:
                 pass
         if not ok:
-            return Response(status_code=401, headers={"WWW-Authenticate": 'Basic realm="Dziennik szybowcowy"'})
+            return Response(status_code=401, headers={"WWW-Authenticate": 'Basic realm="Gliders"'})
     return await call_next(request)
 
 
@@ -229,7 +229,7 @@ def backup():
     finally:
         dst.close()
         src.close()
-    return FileResponse(tmp, media_type="application/vnd.sqlite3", filename=f"szybowce-{datetime.now():%Y%m%d-%H%M}.db",
+    return FileResponse(tmp, media_type="application/vnd.sqlite3", filename=f"gliders-{datetime.now():%Y%m%d-%H%M}.db",
                         background=BackgroundTask(os.unlink, tmp))
 
 

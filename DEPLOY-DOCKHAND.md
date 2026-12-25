@@ -5,7 +5,7 @@ Układ jest taki sam jak w Trackerze: push do GitHuba niczego nie wdraża, aktua
 1. Utwórz prywatne repozytorium na GitHubie i wypchnij do niego ten katalog. Folder `makieta` jest pomijany, bo zawiera prawdziwe loty.
 2. Na serwerze utwórz katalogi:
    ```bash
-   mkdir -p /Appdata/szybowce/data /Appdata/szybowce/watch
+   mkdir -p /Appdata/gliders/data /Appdata/gliders/watch
    ```
 3. W Dockhand → **Settings → Git** dodaj repozytorium. Token używany dla Trackera musi dostać dostęp także do tego repozytorium (Contents: Read-only).
 4. Utwórz nowy stack z Gita: branch `main`, **Compose file path** `docker-compose.yml`, **Context directory** `.`, włączone **Build images on deploy**.

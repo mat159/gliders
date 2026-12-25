@@ -1,5 +1,7 @@
+name: gliders
+
 services:
-  szybowce:
+  gliders:
     build: .
     restart: unless-stopped
     ports:
@@ -16,5 +18,5 @@ services:
       TZ: Europe/Warsaw
     user: "${PUID:-0}:${PGID:-0}"
     volumes:
-      - ${DATA_DIR_HOST:-/Appdata/szybowce/data}:/data
-      - ${WATCH_DIR_HOST:-/Appdata/szybowce/watch}:/watch
+      - ${DATA_DIR_HOST:-/Appdata/gliders/data}:/data
+      - ${WATCH_DIR_HOST:-/Appdata/gliders/watch}:/watch

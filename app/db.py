@@ -8,7 +8,7 @@ import time
 from contextlib import contextmanager
 
 DATA_DIR = os.environ.get("DATA_DIR", "/data")
-DB_PATH = os.environ.get("DB_PATH") or os.path.join(DATA_DIR, "szybowce.db")
+DB_PATH = os.environ.get("DB_PATH") or os.path.join(DATA_DIR, "gliders.db")
 LOCK = threading.RLock()  # import i przeliczanie zapisują pojedynczo
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS flights (
