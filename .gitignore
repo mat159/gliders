@@ -1,0 +1,12 @@
+.env
+data/
+watch/
+__pycache__/
+*.db
+*.db-shm
+*.db-wal
+*.igc
+*.IGC
+.venv/
+# makieta zawiera prawdziwe loty
+makieta/

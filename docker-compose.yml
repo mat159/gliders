@@ -1,0 +1,20 @@
+services:
+  szybowce:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "${HOST_PORT:-8082}:8000"
+    environment:
+      # Logowanie: zostaw puste tylko w zaufanej sieci domowej
+      AUTH_USER: ${AUTH_USER:-}
+      AUTH_PASS: ${AUTH_PASS:-}
+      # Teren i zdjęcia satelitarne do widoku 3D (0 = nic nie jest pobierane z internetu)
+      TERRAIN_ENABLED: ${TERRAIN_ENABLED:-1}
+      # Co ile sekund sprawdzać folder /watch (0 = wyłączone)
+      WATCH_INTERVAL: ${WATCH_INTERVAL:-300}
+      MAX_UPLOAD_MB: ${MAX_UPLOAD_MB:-200}
+      TZ: Europe/Warsaw
+    user: "${PUID:-0}:${PGID:-0}"
+    volumes:
+      - ${DATA_DIR_HOST:-/Appdata/szybowce/data}:/data
+      - ${WATCH_DIR_HOST:-/Appdata/szybowce/watch}:/watch

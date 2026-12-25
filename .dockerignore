@@ -1,0 +1,9 @@
+.git
+.github
+.env
+data
+watch
+makieta
+tests
+**/__pycache__
+*.igc
