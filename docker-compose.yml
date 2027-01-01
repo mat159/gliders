@@ -12,6 +12,8 @@ services:
       AUTH_PASS: ${AUTH_PASS:-}
       # Teren i zdjęcia satelitarne do widoku 3D (0 = nic nie jest pobierane z internetu)
       TERRAIN_ENABLED: ${TERRAIN_ENABLED:-1}
+      # Zakładka Prognoza (0 = nic nie jest pobierane z Open-Meteo)
+      FORECAST_ENABLED: ${FORECAST_ENABLED:-1}
       # Co ile sekund sprawdzać folder /watch (0 = wyłączone)
       WATCH_INTERVAL: ${WATCH_INTERVAL:-300}
       MAX_UPLOAD_MB: ${MAX_UPLOAD_MB:-200}

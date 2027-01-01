@@ -8,6 +8,7 @@ const pl = (n, a, b, c) => n === 1 ? a : n % 10 > 1 && n % 10 < 5 && (n % 100 < 
 const where = f => f.place || `${nf(f.la, 2)}° N, ${nf(f.lo, 2)}° E`;
 const wingName = f => (f.h.glider || 'Szybowiec').replace('G 102 Astir CS', 'Astir CS').replace(/^SZD[- ]?\d+(-\d+)?[A-Z]? (?=[A-ZŁŚŻ]?[a-zó]{3})/, '');
 const DIRS = ['północy', 'północnego wschodu', 'wschodu', 'południowego wschodu', 'południa', 'południowego zachodu', 'zachodu', 'północnego zachodu'];
+const VIEWS = ['loty', 'lot', 'postepy', 'prognoza', 'wgraj'];
 let ALL = [], cur = null, sc = null, playing = false, trashN = 0, watch = false, view = '';
 const full = new Map(), geos = new Map();
 async function api(url, method = 'GET', body) {
@@ -145,6 +146,7 @@ async function thermalMap(L) {
   $('#tmap').onclick = e => { const o = K[e.target.dataset?.i]; if (o) { jump = o.k; location.hash = 'lot-' + o.f.id; } };
 }
 let jump = null;
+const prognoza = Prognoza.create({ $, esc, nf, api, DIRS, wingName });
 
 /* ---------- import ---------- */
 const RES = { ok: 'Dodany', dup: 'Duplikat', skip: 'Pominięty', fail: 'Błąd' };
@@ -172,12 +174,12 @@ async function load() {
   options('#glider', 'Wszystkie szybowce', [...new Map(ALL.filter(f => f.h.reg).map(f => [f.h.reg, `${wingName(f)} ${f.h.reg}`]))]); options('#year', 'Wszystkie lata', [...new Set(ALL.map(f => f.h.date.slice(0, 4)))].sort().reverse().map(y => [y, y])); $('#who').hidden = !ALL.some(f => !f.mine);
 }
 async function go() {
-  let [h, id] = location.hash.slice(1).split('-'); if (!['loty', 'lot', 'postepy', 'wgraj'].includes(h) || (h === 'lot' && !ALL.length)) h = 'loty';
-  setPlay(false); want++; view = h; ['loty', 'lot', 'postepy', 'wgraj'].forEach(k => { $('#v-' + k).hidden = k !== h; }); document.querySelectorAll('nav a').forEach(a => a.getAttribute('href') === '#' + h ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')); scrollTo(0, 0);
-  if (h === 'loty') { await load(); showLoty(); } if (h === 'postepy') { await load(); showPostepy(); } if (h === 'wgraj') await showImport();
+  let [h, id] = location.hash.slice(1).split('-'); if (!VIEWS.includes(h) || (h === 'lot' && !ALL.length)) h = 'loty';
+  setPlay(false); want++; view = h; VIEWS.forEach(k => { $('#v-' + k).hidden = k !== h; }); document.querySelectorAll('nav a').forEach(a => a.getAttribute('href') === '#' + h ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')); scrollTo(0, 0);
+  if (h === 'loty') { await load(); showLoty(); } if (h === 'postepy') { await load(); showPostepy(); } if (h === 'prognoza') await prognoza.show(MINE()); if (h === 'wgraj') await showImport();
   if (h === 'lot') { const k = jump; jump = null; await openLot(+id || (cur && ALL.some(f => f.id === cur.id) ? cur.id : (MINE().at(-1) || ALL.at(-1)).id)); if (k && view === 'lot') { seek((k.t0 + k.t1) / 2); press('#cams', 'v', ''); sc?.focus(k); } }
 }
 const safe = () => go().catch(e => { console.error(e); $('#v-loty').hidden = view !== 'loty' && view !== ''; if (view === 'loty' || !view) $('#lh').textContent = 'Nie udało się wczytać danych: ' + e.message; });
-addEventListener('hashchange', safe); const baroRO = new ResizeObserver(() => { if (view === 'lot') baro(); }); baroRO.observe($('#baro'));
+addEventListener('hashchange', safe); const baroRO = new ResizeObserver(() => { if (view === 'lot') baro(); if (view === 'prognoza') prognoza.draw(); }); baroRO.observe($('#baro')); baroRO.observe($('#fc'));
 load().then(safe, e => { $('#v-loty').hidden = false; $('#lh').textContent = 'Nie udało się wczytać danych: ' + e.message; });
 }
