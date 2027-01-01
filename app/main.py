@@ -9,7 +9,7 @@ import sqlite3
 import tempfile
 import threading
 from contextlib import asynccontextmanager
-from datetime import datetime
+from datetime import date, datetime
 from pathlib import Path
 from urllib.parse import quote
 
@@ -21,7 +21,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 from starlette.background import BackgroundTask
 
-from . import db, importer, region, watcher
+from . import db, forecast, importer, region, watcher
 
 STATIC = Path(__file__).parent / "static"
 VERSION = (Path(__file__).resolve().parent.parent / "VERSION").read_text(encoding="utf-8").strip()
@@ -205,6 +205,18 @@ def region_image(key: str, part: str):
     if not p.is_file():
         raise HTTPException(404)
     return FileResponse(p, media_type="image/jpeg", headers={"Cache-Control": "private, max-age=2592000"})
+
+
+@app.get("/api/forecast")
+def forecast_for(day: date | None = None):
+    if not forecast.ENABLED:
+        raise HTTPException(404, "Prognoza jest wyłączona (FORECAST_ENABLED=0)")
+    if day and not forecast.valid_past(day):
+        raise HTTPException(400, "Archiwum prognoz obejmuje dni od 2024 r. do wczoraj")
+    try:
+        return forecast.load(day)
+    except RuntimeError as e:
+        raise HTTPException(503, str(e))
 
 
 @app.get("/api/status")

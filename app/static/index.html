@@ -59,12 +59,17 @@ textarea{width:100%;margin-top:8px;font:inherit;color:inherit;background:var(--b
 dialog{border:0;border-radius:8px;padding:22px;width:min(440px,calc(100vw - 32px));background:var(--bg);color:var(--ink);box-shadow:0 10px 50px #0007}dialog::backdrop{background:#0b141acc}dialog input{width:100%;min-height:46px;margin:14px 0;padding:0 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg)}dialog div{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}dialog .p{background:var(--mag);color:var(--on);border-color:var(--mag)}
 footer{padding:22px var(--gut) 34px;border-top:1px solid var(--line);color:var(--soft);font-size:14px}footer p{max-width:100ch}footer a{color:inherit}
 @media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}#rows a{grid-template-columns:repeat(4,minmax(0,1fr))}#rows a>div:first-child,#rows a>svg{grid-column:1/-1}#now{margin-left:0}}
-@media(max-width:600px){nav{width:100%}nav a{flex:1;padding:0 4px}header strong span{display:none}#stage{height:66vh;min-height:430px}.seg button{padding:0 10px;font-size:15px}.box#lg{padding:6px 10px}#lg i{width:140px}.bars div{grid-template-columns:84px minmax(0,1fr) 104px}td,th{padding-inline:5px}table{font-size:15px}.ov.l{top:62px!important}#wait{bottom:96px}}
+@media(max-width:600px){nav{width:100%;gap:0}nav a{flex:1 1 auto;padding:0 4px;font-size:15px}header strong span{display:none}#stage{height:66vh;min-height:430px}.seg button{padding:0 10px;font-size:15px}.box#lg{padding:6px 10px}#lg i{width:140px}.bars div{grid-template-columns:84px minmax(0,1fr) 104px}td,th{padding-inline:5px}table{font-size:15px}.ov.l{top:62px!important}#wait{bottom:96px}}
+/* prognoza */
+.days{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;padding:0 var(--gut) 20px}.days button{display:block;text-align:left;border:1px solid var(--line);border-radius:6px;background:var(--bg);padding:10px 14px;min-height:44px}.days button:hover{background:var(--sky)}.days button[aria-pressed=true]{border-color:var(--mag);box-shadow:inset 0 0 0 1px var(--mag)}.days b{display:block;font:700 19px/1.2 var(--h)}.days span{display:block;font-size:14px;color:var(--soft)}
+#fc{width:100%;height:400px;display:block;margin-top:10px;touch-action:pan-y}#fc text{font:500 13px Barlow,sans-serif;fill:var(--soft)}#fr{min-height:48px;font-weight:500}
+.key{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px;color:var(--soft)}.key i{display:inline-block;width:20px;height:10px;margin-right:6px;border-radius:2px}
+@media(max-width:600px){.days{grid-template-columns:repeat(2,minmax(0,1fr))}#fr{min-height:72px}}
 </style>
 </head>
 <body>
 <header><strong>Gliders<span id="ver"></span></strong>
-<nav aria-label="Główne"><a href="#loty">Loty</a><a href="#lot">Lot</a><a href="#postepy">Postępy</a><a href="#wgraj">Wgraj</a></nav></header>
+<nav aria-label="Główne"><a href="#loty">Loty</a><a href="#lot">Lot</a><a href="#postepy">Postępy</a><a href="#prognoza">Prognoza</a><a href="#wgraj">Wgraj</a></nav></header>
 <main>
 <section id="v-loty" hidden>
  <div class="pad top"><div><h1 id="lh"></h1><p class="soft">Wykresy mają wspólną skalę czasu i wysokości, więc loty można porównać wzrokiem.</p></div>
@@ -99,6 +104,22 @@ footer{padding:22px var(--gut) 34px;border-top:1px solid var(--line);color:var(-
  <h2 style="margin-top:32px">Czas na szybowcach</h2><div class="bars" id="fleet"></div></div></div>
  <div class="sec" style="padding-bottom:36px"><h2 style="margin-bottom:16px">Lot po locie</h2><div class="mini" id="mini"></div></div>
 </section>
+<section id="v-prognoza" hidden>
+ <div class="pad top" style="padding-bottom:16px"><div><h1 id="fch">Prognoza termiki</h1><p class="soft" id="fcs"></p></div>
+ <select id="fpilot" aria-label="Poziom pilota"><option value="klub">Pilot klubowy</option><option value="zawodnik">Zawodnik</option></select><select id="fpast" aria-label="Dzień prognozy"></select></div>
+ <div class="days" id="fdays" role="group" aria-label="Dzień"></div>
+ <div id="fbody" hidden><dl class="big" id="fkpi"></dl>
+ <div class="pad"><div class="key" id="fkey"></div><svg id="fc" role="img"></svg><p id="fr" aria-live="off"></p></div>
+ <div class="two" style="padding-top:0"><div><h2>Godzina po godzinie</h2><div class="scroll"><table id="ftab"></table></div></div>
+ <div><h2>Na ile temu ufać</h2><ul class="soft" style="padding-left:20px;margin-top:8px">
+ <li>Pułap: przeciętna pomyłka ok. 160 m w danej godzinie. To najmocniejsza część prognozy.</li>
+ <li>Cumulusy: trafnych jest ok. 78% godzin, a podane procenty sprawdzają się w obserwacjach.</li>
+ <li>Siła noszeń: przeciętna pomyłka ok. 0,4 m/s, niewiele lepiej niż średnia z lotów. Traktuj ją jako rząd wielkości.</li>
+ <li>Poranek przed 11 i początek termiki pochodzą z samego modelu, bez sprawdzenia na lotach.</li>
+ <li>Poziom klubowy to wynik zawodników pomniejszony o 0,3 m/s i 110 m. To założenie.</li>
+ <li>Pomyłki policzono na najświeższych przebiegach modelu. Im dalszy dzień, tym będą większe.</li></ul>
+ <p class="soft" style="margin-top:12px">Wysokości są nad lotniskiem. Prognoza nie zastępuje odprawy meteorologicznej i nie ostrzega przed burzami.</p></div></div></div>
+</section>
 <section id="v-wgraj" hidden>
  <div class="pad"><h1>Wgraj loty</h1><p class="soft" style="margin-top:6px">Kołowanie i duplikaty są pomijane automatycznie. Loty innych pilotów trafiają do osobnej listy i nie wchodzą do Twoich statystyk.</p>
  <div id="drop"><p style="font:600 22px var(--h)">Upuść tutaj pliki .igc lub .zip</p><p id="busy" class="soft" role="status"></p><label><input type="file" id="file" accept=".igc,.zip" multiple><span>Wybierz pliki</span></label></div>
@@ -108,7 +129,7 @@ footer{padding:22px var(--gut) 34px;border-top:1px solid var(--line);color:var(-
 </section>
 </main>
 <dialog id="ask"><form method="dialog"><h2 id="aq"></h2><p class="soft" id="ap" style="margin-top:6px"></p><input id="ai" maxlength="80" autocomplete="off"><div><button class="b" value="" formnovalidate>Anuluj</button><button class="b p" value="ok" id="ao"></button></div></form></dialog>
-<footer><p>Wyczepienie, kominy, wiatr i trasa są wykrywane automatycznie i mogą się mylić. Zdjęcia: <a href="https://cloudless.eox.at">EOxCloudless</a> by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2025). Wysokości: Tilezen Joerd, EU-DEM (Copernicus), SRTM i GMTED2010 (USGS), ETOPO1 (NOAA). Nazwy miejsc: © <a href="https://www.openstreetmap.org/copyright">autorzy OpenStreetMap</a>.</p></footer>
+<footer><p>Wyczepienie, kominy, wiatr i trasa są wykrywane automatycznie i mogą się mylić. Zdjęcia: <a href="https://cloudless.eox.at">EOxCloudless</a> by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2025). Wysokości: Tilezen Joerd, EU-DEM (Copernicus), SRTM i GMTED2010 (USGS), ETOPO1 (NOAA). Nazwy miejsc: © <a href="https://www.openstreetmap.org/copyright">autorzy OpenStreetMap</a>. Prognoza: modele ICON (DWD) przez <a href="https://open-meteo.com">Open-Meteo</a>, CC BY 4.0; wzory dostrojone na statystykach lotów z <a href="https://www.soaringspot.com">Soaring Spot</a> i obserwacjach chmur IMGW-PIB (dane przetworzone).</p></footer>
 <script src="/static/vendor/three.min.js"></script>
 <script src="/static/vendor/OrbitControls.js"></script>
 <script src="/static/vendor/LineSegmentsGeometry.js"></script>
@@ -117,6 +138,7 @@ footer{padding:22px var(--gut) 34px;border-top:1px solid var(--line);color:var(-
 <script src="/static/vendor/LineSegments2.js"></script>
 <script src="/static/vendor/Line2.js"></script>
 <script src="/static/scena.js?v=__VERSION__"></script>
+<script src="/static/prognoza.js?v=__VERSION__"></script>
 <script src="/static/app.js?v=__VERSION__"></script>
 </body>
 </html>
